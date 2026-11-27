@@ -1,0 +1,105 @@
+# Tech Challenge — Fase 2 · Quadro de tarefas
+
+> **Tema:** propensão de compra em e-commerce a partir do comportamento de navegação.
+> **Foco da avaliação:** Engenharia de ML (Clean Code, Poetry, Docker, DVC, MLflow), não a complexidade do modelo.
+> **Repositório:** https://github.com/EriickHenriique/tech-challenge-2
+> **Grupo:** Kaio · Julio · Julianna · Erick
+> **Entrega obrigatória:** repositório GitHub + vídeo STAR de 5 min · **Opcional:** deploy em nuvem
+> **Cronograma interno do grupo:** Etapa 1 — 02/12 (qua) · Etapa 2 — 08/12 (ter) · Etapa 3 — 14/12 (seg) · Etapa 4 — 18/12 (sex)
+> **Prazo final da FIAP:** _a confirmar_ (o enunciado não traz a data)
+> **Última atualização:** 26/11/2026
+
+**Legenda de status:** ✅ Pronto · 🟡 Em andamento · ⬜ A fazer
+
+---
+
+## Visão geral por etapa
+
+| Etapa | Responsável pela entrega | Data-alvo | Status | Peso na nota |
+|---|---|---|---|---|
+| 1 — Clean Code e Estrutura | Erick | 02/12 (qua) | ✅ Pronto (falta só o linting opcional) | 20% Clean Code e Estrutura |
+| 2 — Ambiente e Dependências | Kaio | 08/12 (ter) | 🟡 Em andamento | 20% Reprodutibilidade |
+| 3 — Containerização e Versionamento | Julianna | 14/12 (seg) | ⬜ A fazer | 15% Docker + 15% DVC |
+| 4 — Modelagem, Registry e Entrega | Julio | 18/12 (sex) | 🟡 Em andamento | 10% Modelagem + 20% MLflow |
+
+---
+
+## Etapa 1 — Clean Code e Estrutura (Disciplina 01)
+
+**Entregável:** repositório base com estrutura limpa e código legível — **Erick · 02/12 (qua) · ✅ Pronto**
+
+| # | Tarefa | Responsável | Status |
+|---|---|---|---|
+| 1.1 | Definir estrutura de pastas (`src/`, `tests/`, `data/`, `models/`, `configs/`) | Erick | ✅ Pronto |
+| 1.2 | Aplicar naming conventions e princípios de Clean Code | Julianna | ✅ Pronto |
+| 1.3 | Type hints nas funções principais + docstrings | Erick | ✅ Pronto |
+| 1.4 | (Opcional recomendado) Configurar linting com Ruff | Kaio | ⬜ A fazer |
+
+## Etapa 2 — Ambiente e Dependências (Disciplina 02)
+
+**Entregável:** projeto instalável do zero com `poetry install` — **Kaio · 08/12 (ter) · 🟡 Em andamento**
+
+| # | Tarefa | Responsável | Status |
+|---|---|---|---|
+| 2.1 | `pyproject.toml` com Poetry, dependências de produção e de dev separadas | Erick | ✅ Pronto |
+| 2.2 | Gerar e commitar o `poetry.lock` | Erick | ✅ Pronto |
+| 2.3 | Externalizar configurações em `.env` (commitar só o `.env.example`) | Julio | ⬜ A fazer |
+
+## Etapa 3 — Containerização e Versionamento (Disciplinas 03 e 04)
+
+**Entregável:** pipeline de dados versionado pelo DVC e aplicação rodando via Docker — **Julianna · 14/12 (seg) · ⬜ A fazer**
+
+| # | Tarefa | Responsável | Status |
+|---|---|---|---|
+| 3.1 | Inicializar o DVC e versionar o dataset | Julianna | ⬜ A fazer |
+| 3.2 | Pipeline no `dvc.yaml` com estágios claros (ex.: `preprocess` → `train`) | Julianna | ⬜ A fazer |
+| 3.3 | `Dockerfile` que instala dependências via Poetry e executa o projeto | Kaio | ⬜ A fazer |
+
+## Etapa 4 — Modelagem, Registry e Entrega (Disciplina 04 + Consolidação)
+
+**Entregável:** repositório final validado, experimentos rastreados no MLflow e link do vídeo — **Julio · 18/12 (sex) · 🟡 Em andamento**
+
+| # | Tarefa | Responsável | Status |
+|---|---|---|---|
+| 4.1 | Treinar modelo de classificação com Scikit-Learn | Julio | ✅ Pronto |
+| 4.2 | MLflow Tracking: logar parâmetros, métricas e modelo de cada run | Julio | ✅ Pronto |
+| 4.3 | Registrar o melhor modelo no MLflow Model Registry | Julianna | ✅ Pronto |
+| 4.4 | Finalizar o `README.md` (como rodar o projeto e o DVC) | Kaio | ⬜ A fazer |
+| 4.5 | Gravar o vídeo STAR de 5 min com o pipeline rodando (+ edição) | Kaio e Julianna | ⬜ A fazer |
+
+---
+
+## Tarefas por pessoa
+
+| Pessoa | Tarefas | Entregas de etapa | Pendentes |
+|---|---|---|---|
+| **Kaio** | 1.4 Ruff · 3.3 Dockerfile · 4.4 README · 4.5 Vídeo | Etapa 2 (08/12) | 4 tarefas + entrega da Etapa 2 |
+| **Julio** | 2.3 `.env` · 4.1 Modelo · 4.2 MLflow Tracking | Etapa 4 (18/12) | 1 tarefa (2.3) + entrega da Etapa 4 |
+| **Julianna** | 1.2 Clean Code · 3.1 DVC init · 3.2 `dvc.yaml` · 4.3 Model Registry · 4.5 Vídeo | Etapa 3 (14/12) | 3 tarefas + entrega da Etapa 3 |
+| **Erick** | 1.1 Estrutura · 1.3 Type hints · 2.1 Poetry · 2.2 Lock file | Etapa 1 (02/12) | Nenhuma |
+
+---
+
+## Pontos de atenção (itens do enunciado sem dono)
+
+O enunciado exige estes itens, mas nenhum está na divisão acima:
+
+- [ ] **`.dockerignore`** configurado (requisito obrigatório de configuração). Sugestão: junto com o Dockerfile (Kaio).
+- [ ] **Seeds fixadas** em split, modelo e CV (`random_state=42`). Conferir no código do Julio.
+- [ ] **Funções curtas (≤ 20 linhas) e POO/Funcional** no pipeline. Se o treino estiver só no `notebook.ipynb`, ele precisa virar módulos em `src/` chamados pelo `dvc.yaml`.
+- [ ] **Modelo "promovido" no Registry** (alias/stage, ex.: `champion`), não apenas registrado. Conferir com a Julianna.
+- [ ] **Histórico de commits do grupo:** cada pessoa commita a própria parte com o próprio usuário do GitHub.
+- [ ] **Link do vídeo** no README e no envio do portal.
+- [ ] **Prazo final da FIAP:** confirmar no portal.
+- [ ] **Conferir o que já está no GitHub:** em 26/11 o `master` tinha só `notebook.ipynb`, `data/`, `pyproject.toml` e `uv.lock` (sem `src/`, `tests/`, `configs/`, `models/` nem `poetry.lock`). Subir as partes prontas que estão só na máquina de cada um e decidir entre **Poetry** (pedido nas tarefas) e **uv** (lock atual). O enunciado aceita os dois, mas o README, o Dockerfile e o vídeo precisam usar o mesmo.
+
+## Critérios de avaliação (referência)
+
+| Critério | Peso | O que avaliam |
+|---|---|---|
+| Clean Code e Estrutura | 20% | Naming, type hints, legibilidade, POO/Funcional |
+| Reprodutibilidade | 20% | Poetry, lock file, variáveis no `.env`, instalação limpa |
+| Docker | 15% | Dockerfile correto para o projeto |
+| DVC + Pipeline | 15% | Dataset versionado e `dvc.yaml` operante |
+| Modelagem Clássica | 10% | Modelo Scikit-Learn funcional resolvendo o problema |
+| MLflow + Registry | 20% | Runs rastreados, métricas logadas, modelo promovido no Registry |
