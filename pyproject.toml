@@ -5,8 +5,6 @@ description = "Add your description here"
 readme = "README.md"
 requires-python = ">=3.13"
 dependencies = [
-    "flake8>=7.5.0",
-    "imblearn>=0.0",
     "kagglehub>=1.0.3",
     "lightgbm>=4.7.0",
     "mlflow>=3.18.0",
@@ -16,4 +14,17 @@ dependencies = [
     "seaborn>=0.13.2",
     "shap>=0.54.1",
     "xgboost>=3.4.1",
+    "matplotlib (>=3.11.2,<4.0.0)",
 ]
+
+[tool.poetry]
+package-mode = false
+
+[tool.poetry.group.dev.dependencies]
+flake8 = ">=7.5.0"
+pytest = ">=9.2.0"
+ipykernel = "^7.4.0"
+
+[build-system]
+requires = ["poetry-core>=2.0.0,<3.0.0"]
+build-backend = "poetry.core.masonry.api"
