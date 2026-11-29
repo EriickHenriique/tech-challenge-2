@@ -1,0 +1,23 @@
+[flake8]
+# PEP 8: no máximo 79 caracteres por linha de código
+max-line-length = 79
+
+# PEP 8: no máximo 72 caracteres em comentários e docstrings
+max-doc-length = 72
+
+exclude =
+    .git,
+    __pycache__,
+    .venv,
+    venv,
+    build,
+    dist
+
+per-file-ignores =
+    # Ignorar erros de complexidade em arquivos de teste
+    tests/*.py: C901
+
+max-complexity = 10
+show-source = true
+statistics = true
+count = true
