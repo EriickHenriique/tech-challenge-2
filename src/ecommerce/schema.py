@@ -3,7 +3,7 @@ from typing import Any
 import pandas as pd
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
-from logger import get_logger
+from ecommerce.logger import get_logger
 
 logger = get_logger(__name__)
 
