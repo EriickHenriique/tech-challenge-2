@@ -49,7 +49,7 @@ def download_dataset(
 
 
 # Função principal
-def main():
+def main() -> None:
     """
     Função principal para baixar o dataset.
     """

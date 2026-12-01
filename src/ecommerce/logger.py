@@ -1,16 +1,21 @@
 import json
 import sys
 from datetime import UTC, datetime
+from typing import TYPE_CHECKING
 
 from loguru import logger
+
+# Tipos do Loguru existem só para checagem estática (não em runtime)
+if TYPE_CHECKING:
+    from loguru import Logger, Message
 
 # Remove a configuração de log padrão do Loguru
 logger.remove()
 
 
 # Configura o logger para enviar logs para stdout em formato JSON
-def configure_logger(message):
-    "Configuração do logger para enviar logs em formato JSON."
+def configure_logger(message: "Message") -> None:
+    """Configuração do logger para enviar logs em formato JSON."""
     record = message.record
     payload = {
         "timestamp": datetime.now(UTC).isoformat(),
@@ -26,6 +31,6 @@ logger.add(configure_logger, level="INFO")
 
 
 # Função para obter um logger com o nome especificado
-def get_logger(name: str):
-    "Retorna um logger configurado com o nome especificado."
+def get_logger(name: str) -> "Logger":
+    """Retorna um logger configurado com o nome especificado."""
     return logger.bind(logger_name=name)
