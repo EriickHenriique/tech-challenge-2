@@ -1,7 +1,7 @@
 [project]
-name = "tech-challenger-2"
+name = "tech-challenge-2"
 version = "0.1.0"
-description = "Add your description here"
+description = "Pipeline de ML para prever a propensão de compra de usuários de e-commerce a partir do comportamento de navegação"
 readme = "README.md"
 requires-python = ">=3.13"
 dependencies = [
