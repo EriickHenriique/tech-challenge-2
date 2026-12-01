@@ -7,7 +7,7 @@
 > **Entrega obrigatória:** repositório GitHub + vídeo STAR de 5 min · **Opcional:** deploy em nuvem
 > **Cronograma interno do grupo:** Etapa 1 — 02/12 (qua) · Etapa 2 — 08/12 (ter) · Etapa 3 — 14/12 (seg) · Etapa 4 — 18/12 (sex)
 > **Prazo final da FIAP:** _a confirmar_ (o enunciado não traz a data)
-> **Última atualização:** 26/11/2026
+> **Última atualização:** 30/11/2026
 
 **Legenda de status:** ✅ Pronto · 🟡 Em andamento · ⬜ A fazer
 
@@ -17,7 +17,7 @@
 
 | Etapa | Responsável pela entrega | Data-alvo | Status | Peso na nota |
 |---|---|---|---|---|
-| 1 — Clean Code e Estrutura | Erick | 02/12 (qua) | ✅ Pronto (falta só o linting opcional) | 20% Clean Code e Estrutura |
+| 1 — Clean Code e Estrutura | Erick | 02/12 (qua) | ✅ Pronto | 20% Clean Code e Estrutura |
 | 2 — Ambiente e Dependências | Kaio | 08/12 (ter) | 🟡 Em andamento | 20% Reprodutibilidade |
 | 3 — Containerização e Versionamento | Julianna | 14/12 (seg) | ⬜ A fazer | 15% Docker + 15% DVC |
 | 4 — Modelagem, Registry e Entrega | Julio | 18/12 (sex) | 🟡 Em andamento | 10% Modelagem + 20% MLflow |
@@ -33,7 +33,18 @@
 | 1.1 | Definir estrutura de pastas (`src/`, `tests/`, `data/`, `models/`, `configs/`) | Erick | ✅ Pronto |
 | 1.2 | Aplicar naming conventions e princípios de Clean Code | Julianna | ✅ Pronto |
 | 1.3 | Type hints nas funções principais + docstrings | Erick | ✅ Pronto |
-| 1.4 | (Opcional recomendado) Configurar linting com Ruff | Kaio | ⬜ A fazer |
+| 1.4 | (Opcional recomendado) Configurar linting (feito com Flake8 em `.flake8`; o enunciado aceita Ruff ou Flake8) | Erick | ✅ Pronto |
+
+**Entregas fora da divisão original** (já no `master`):
+
+| # | Entrega | Responsável | Status |
+|---|---|---|---|
+| 1.5 | Notebook com EDA, feature engineering e modelagem (`notebooks/notebook.ipynb`) | Erick | ✅ Pronto |
+| 1.6 | Módulo de logging em JSON com Loguru (`src/ecommerce/logger.py`) | Erick | ✅ Pronto |
+| 1.7 | Download do dataset do Kaggle (`src/ecommerce/download_data.py`) | Erick | ✅ Pronto |
+| 1.8 | Contratos de dados com Pydantic: entrada e pós-feature engineering (`src/ecommerce/schema.py`) | Erick | ✅ Pronto |
+| 1.9 | Carga, validação e transformações do notebook em pandas (`load_data` em `src/ecommerce/transform.py`) | Erick | ✅ Pronto |
+| 1.10 | Configurações centralizadas do projeto (`src/ecommerce/config.py`) | Erick | ✅ Pronto |
 
 ## Etapa 2 — Ambiente e Dependências (Disciplina 02)
 
@@ -41,7 +52,7 @@
 
 | # | Tarefa | Responsável | Status |
 |---|---|---|---|
-| 2.1 | `pyproject.toml` com Poetry, dependências de produção e de dev separadas | Erick | ✅ Pronto |
+| 2.1 | `pyproject.toml` com Poetry, dependências de produção e de dev separadas (migração do uv para o Poetry, `requirements*.txt` gerados a partir do lock) | Erick | ✅ Pronto |
 | 2.2 | Gerar e commitar o `poetry.lock` | Erick | ✅ Pronto |
 | 2.3 | Externalizar configurações em `.env` (commitar só o `.env.example`) | Julio | ⬜ A fazer |
 
@@ -73,10 +84,10 @@
 
 | Pessoa | Tarefas | Entregas de etapa | Pendentes |
 |---|---|---|---|
-| **Kaio** | 1.4 Ruff · 3.3 Dockerfile · 4.4 README · 4.5 Vídeo | Etapa 2 (08/12) | 4 tarefas + entrega da Etapa 2 |
+| **Kaio** | 3.3 Dockerfile · 4.4 README · 4.5 Vídeo | Etapa 2 (08/12) | 3 tarefas + entrega da Etapa 2 |
 | **Julio** | 2.3 `.env` · 4.1 Modelo · 4.2 MLflow Tracking | Etapa 4 (18/12) | 1 tarefa (2.3) + entrega da Etapa 4 |
 | **Julianna** | 1.2 Clean Code · 3.1 DVC init · 3.2 `dvc.yaml` · 4.3 Model Registry · 4.5 Vídeo | Etapa 3 (14/12) | 3 tarefas + entrega da Etapa 3 |
-| **Erick** | 1.1 Estrutura · 1.3 Type hints · 2.1 Poetry · 2.2 Lock file | Etapa 1 (02/12) | Nenhuma |
+| **Erick** | 1.1 Estrutura · 1.3 Type hints · 1.4 Flake8 · 1.5–1.10 Notebook, logger, download, schema, transform e config · 2.1 Poetry · 2.2 Lock file | Etapa 1 (02/12) | Nenhuma |
 
 ---
 
@@ -86,12 +97,13 @@ O enunciado exige estes itens, mas nenhum está na divisão acima:
 
 - [ ] **`.dockerignore`** configurado (requisito obrigatório de configuração). Sugestão: junto com o Dockerfile (Kaio).
 - [ ] **Seeds fixadas** em split, modelo e CV (`random_state=42`). Conferir no código do Julio.
-- [ ] **Funções curtas (≤ 20 linhas) e POO/Funcional** no pipeline. Se o treino estiver só no `notebook.ipynb`, ele precisa virar módulos em `src/` chamados pelo `dvc.yaml`.
+- [ ] **Funções curtas (≤ 20 linhas) e POO/Funcional** no pipeline. A parte de dados já está em `src/` (`download_data.py` e `load_data` em `transform.py`); falta o treino sair do `notebook.ipynb` para módulos em `src/` chamados pelo `dvc.yaml`. O treino deve usar `load_data()` como entrada.
 - [ ] **Modelo "promovido" no Registry** (alias/stage, ex.: `champion`), não apenas registrado. Conferir com a Julianna.
 - [ ] **Histórico de commits do grupo:** cada pessoa commita a própria parte com o próprio usuário do GitHub.
 - [ ] **Link do vídeo** no README e no envio do portal.
 - [ ] **Prazo final da FIAP:** confirmar no portal.
-- [ ] **Conferir o que já está no GitHub:** em 26/11 o `master` tinha só `notebook.ipynb`, `data/`, `pyproject.toml` e `uv.lock` (sem `src/`, `tests/`, `configs/`, `models/` nem `poetry.lock`). Subir as partes prontas que estão só na máquina de cada um e decidir entre **Poetry** (pedido nas tarefas) e **uv** (lock atual). O enunciado aceita os dois, mas o README, o Dockerfile e o vídeo precisam usar o mesmo.
+- [x] **Poetry ou uv:** decidido pelo **Poetry** (o `uv.lock` foi removido). O README, o Dockerfile e o vídeo devem usar Poetry.
+- [ ] **Conferir o que já está no GitHub:** em 30/11 o `master` já tem `src/`, `tests/`, `configs/`, `models/` e `poetry.lock`. Falta subir as partes prontas que estão só na máquina de cada um (treino, MLflow e Registry).
 
 ## Critérios de avaliação (referência)
 
