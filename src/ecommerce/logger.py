@@ -5,6 +5,8 @@ from typing import TYPE_CHECKING
 
 from loguru import logger
 
+from ecommerce.config import LOG_LEVEL
+
 # Tipos do Loguru existem só para checagem estática (não em runtime)
 if TYPE_CHECKING:
     from loguru import Logger, Message
@@ -27,7 +29,7 @@ def configure_logger(message: "Message") -> None:
 
 
 # Adiciona a configuração personalizada do logger
-logger.add(configure_logger, level="INFO")
+logger.add(configure_logger, level=LOG_LEVEL)
 
 
 # Função para obter um logger com o nome especificado

@@ -7,7 +7,7 @@
 > **Entrega obrigatória:** repositório GitHub + vídeo STAR de 5 min · **Opcional:** deploy em nuvem
 > **Cronograma interno do grupo:** Etapa 1 — 02/12 (qua) · Etapa 2 — 08/12 (ter) · Etapa 3 — 14/12 (seg) · Etapa 4 — 18/12 (sex)
 > **Prazo final da FIAP:** _a confirmar_ (o enunciado não traz a data)
-> **Última atualização:** 30/11/2026
+> **Última atualização:** 08/12/2026
 
 **Legenda de status:** ✅ Pronto · 🟡 Em andamento · ⬜ A fazer
 
@@ -18,7 +18,7 @@
 | Etapa | Responsável pela entrega | Data-alvo | Status | Peso na nota |
 |---|---|---|---|---|
 | 1 — Clean Code e Estrutura | Erick | 02/12 (qua) | ✅ Pronto | 20% Clean Code e Estrutura |
-| 2 — Ambiente e Dependências | Kaio | 08/12 (ter) | 🟡 Em andamento | 20% Reprodutibilidade |
+| 2 — Ambiente e Dependências | Kaio | 08/12 (ter) | ✅ Pronto | 20% Reprodutibilidade |
 | 3 — Containerização e Versionamento | Julianna | 14/12 (seg) | ⬜ A fazer | 15% Docker + 15% DVC |
 | 4 — Modelagem, Registry e Entrega | Julio | 18/12 (sex) | 🟡 Em andamento | 10% Modelagem + 20% MLflow |
 
@@ -48,13 +48,16 @@
 
 ## Etapa 2 — Ambiente e Dependências (Disciplina 02)
 
-**Entregável:** projeto instalável do zero com `poetry install` — **Kaio · 08/12 (ter) · 🟡 Em andamento**
+**Entregável:** projeto instalável do zero com `poetry install` — **Kaio · 08/12 (ter) · ✅ Pronto**
 
 | # | Tarefa | Responsável | Status |
 |---|---|---|---|
 | 2.1 | `pyproject.toml` com Poetry, dependências de produção e de dev separadas (migração do uv para o Poetry, `requirements*.txt` gerados a partir do lock) | Erick | ✅ Pronto |
 | 2.2 | Gerar e commitar o `poetry.lock` | Erick | ✅ Pronto |
-| 2.3 | Externalizar configurações em `.env` (commitar só o `.env.example`) | Julio | ⬜ A fazer |
+| 2.3 | Externalizar configurações em `.env` (commitar só o `.env.example`; `config.py` lê com `python-dotenv`) | Kaio | ✅ Pronto |
+| 2.4 | `poetry install` instala também o pacote `ecommerce` (sai o `package-mode = false`; importa sem `PYTHONPATH`) | Kaio | ✅ Pronto |
+| 2.5 | Testes de instalação e configuração (`tests/test_install.py`, `tests/test_config.py`) + validação do `poetry install` do zero em Python 3.13 | Kaio | ✅ Pronto |
+| 2.6 | `download_data` salva no caminho que o `config.py` espera (`data/online_shoppers_intention.csv`) | Kaio | ✅ Pronto |
 
 ## Etapa 3 — Containerização e Versionamento (Disciplinas 03 e 04)
 
@@ -84,8 +87,8 @@
 
 | Pessoa | Tarefas | Entregas de etapa | Pendentes |
 |---|---|---|---|
-| **Kaio** | 3.3 Dockerfile · 4.4 README · 4.5 Vídeo | Etapa 2 (08/12) | 3 tarefas + entrega da Etapa 2 |
-| **Julio** | 2.3 `.env` · 4.1 Modelo · 4.2 MLflow Tracking | Etapa 4 (18/12) | 1 tarefa (2.3) + entrega da Etapa 4 |
+| **Kaio** | 2.3 `.env` · 2.4–2.6 Instalação, testes e caminho do dataset · 3.3 Dockerfile · 4.4 README · 4.5 Vídeo | Etapa 2 (08/12) ✅ | 3 tarefas |
+| **Julio** | 4.1 Modelo · 4.2 MLflow Tracking | Etapa 4 (18/12) | Entrega da Etapa 4 |
 | **Julianna** | 1.2 Clean Code · 3.1 DVC init · 3.2 `dvc.yaml` · 4.3 Model Registry · 4.5 Vídeo | Etapa 3 (14/12) | 3 tarefas + entrega da Etapa 3 |
 | **Erick** | 1.1 Estrutura · 1.3 Type hints · 1.4 Flake8 · 1.5–1.10 Notebook, logger, download, schema, transform e config · 2.1 Poetry · 2.2 Lock file | Etapa 1 (02/12) | Nenhuma |
 
