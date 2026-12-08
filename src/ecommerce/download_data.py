@@ -3,15 +3,20 @@ from pathlib import Path
 
 import kagglehub
 
+from ecommerce.config import (
+    KAGGLE_DATASET,
+    RAW_DATA_FILENAME,
+    RAW_DATA_PATH,
+)
 from ecommerce.logger import get_logger
 
 logger = get_logger(__name__)
 
 
-# Configurações do dataset
-DATASET_NAME = "imakash3011/online-shoppers-purchasing-intention-dataset"
-OUTPUT = Path("data/intencao_compra.csv")
-FILENAME = "online_shoppers_intention.csv"
+# Configurações do dataset (vêm de ecommerce.config / .env)
+DATASET_NAME = KAGGLE_DATASET
+OUTPUT = RAW_DATA_PATH
+FILENAME = RAW_DATA_FILENAME
 
 
 # Função para baixar o dataset do Kaggle e salvar em um arquivo CSV
