@@ -1,0 +1,39 @@
+# Pipeline reprodutível: preprocess -> train -> evaluate.
+# Rodar com `poetry run dvc repro`. O DVC só executa os estágios cujas
+# dependências (deps/params) mudaram desde a última execução (dvc.lock).
+
+stages:
+  preprocess:
+    cmd: python -m ecommerce.preprocess
+    deps:
+      - data/online_shoppers_intention.csv
+      - src/ecommerce/config.py
+      - src/ecommerce/preprocess.py
+      - src/ecommerce/schema.py
+      - src/ecommerce/transform.py
+    outs:
+      - data/processed/train.csv
+      - data/processed/test.csv
+
+  train:
+    cmd: python -m ecommerce.train
+    deps:
+      - data/processed/train.csv
+      - src/ecommerce/config.py
+      - src/ecommerce/params.py
+      - src/ecommerce/train.py
+    params:
+      - configs/params.yaml:
+          - train
+    outs:
+      - models/champion.joblib
+
+  evaluate:
+    cmd: python -m ecommerce.evaluate
+    deps:
+      - data/processed/test.csv
+      - models/champion.joblib
+      - src/ecommerce/evaluate.py
+    metrics:
+      - docs/reports/metrics.json:
+          cache: false

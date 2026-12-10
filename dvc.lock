@@ -1,0 +1,90 @@
+schema: '2.0'
+stages:
+  preprocess:
+    cmd: python -m ecommerce.preprocess
+    deps:
+    - path: data/online_shoppers_intention.csv
+      hash: md5
+      md5: cc6ec1db03b4f10f8de52c56ff48b085
+      size: 1072063
+    - path: src/ecommerce/config.py
+      hash: md5
+      md5: f39e53b09dd536e2a462de01cbffbe41
+      size: 2726
+    - path: src/ecommerce/preprocess.py
+      hash: md5
+      md5: 3b57c7a6ec4343350372b2ebfeed573d
+      size: 1804
+    - path: src/ecommerce/schema.py
+      hash: md5
+      md5: b894eb91912f925fe1b6815b1139567a
+      size: 8235
+    - path: src/ecommerce/transform.py
+      hash: md5
+      md5: 3c3c8cf89dc1027261c3324d95c457de
+      size: 4020
+    outs:
+    - path: data/processed/test.csv
+      hash: md5
+      md5: dd10055c0bc7dee0790e659c541758fc
+      size: 341985
+    - path: data/processed/train.csv
+      hash: md5
+      md5: 5b76eb8038e5ee16025be456e5fa9747
+      size: 1362293
+  train:
+    cmd: python -m ecommerce.train
+    deps:
+    - path: data/processed/train.csv
+      hash: md5
+      md5: 5b76eb8038e5ee16025be456e5fa9747
+      size: 1362293
+    - path: src/ecommerce/config.py
+      hash: md5
+      md5: f39e53b09dd536e2a462de01cbffbe41
+      size: 2726
+    - path: src/ecommerce/params.py
+      hash: md5
+      md5: 4cbd9889f4a546fb80794bc4cd8a69ea
+      size: 622
+    - path: src/ecommerce/train.py
+      hash: md5
+      md5: c56651a7c45500c62cf40ec2d042928d
+      size: 2808
+    params:
+      configs/params.yaml:
+        train:
+          threshold_scoring: f1
+          model:
+            n_estimators: 1482
+            max_depth: 6
+            learning_rate: 0.003
+            min_child_weight: 9
+            subsample: 0.6028
+            colsample_bytree: 0.7089
+            gamma: 3.2385
+    outs:
+    - path: models/champion.joblib
+      hash: md5
+      md5: ec148c794e0c2f160b9714b78afb6731
+      size: 3721783
+  evaluate:
+    cmd: python -m ecommerce.evaluate
+    deps:
+    - path: data/processed/test.csv
+      hash: md5
+      md5: dd10055c0bc7dee0790e659c541758fc
+      size: 341985
+    - path: models/champion.joblib
+      hash: md5
+      md5: ec148c794e0c2f160b9714b78afb6731
+      size: 3721783
+    - path: src/ecommerce/evaluate.py
+      hash: md5
+      md5: f3bacfee3966a2617accad77331e51dc
+      size: 2196
+    outs:
+    - path: docs/reports/metrics.json
+      hash: md5
+      md5: ec939d76c4127865889ea0313ed3f485
+      size: 133

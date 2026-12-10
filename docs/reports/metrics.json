@@ -1,0 +1,8 @@
+{
+  "accuracy": 0.8927,
+  "precision": 0.6316,
+  "recall": 0.7539,
+  "f1": 0.6874,
+  "pr_auc": 0.7542,
+  "threshold": 0.6479
+}
