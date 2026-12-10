@@ -18,6 +18,7 @@ git clone https://github.com/EriickHenriique/tech-challenge-2.git
 cd tech-challenge-2
 poetry install            # cria o .venv, instala o lock e o pacote `ecommerce`
 cp .env.example .env      # opcional: ajuste as variáveis se precisar
+poetry run dvc pull       # traz o dataset versionado (ver "Versionamento de dados")
 poetry run pytest         # confirma que a instalação funcionou
 ```
 
@@ -62,3 +63,40 @@ poetry export -f requirements.txt --without-hashes --with dev -o requirements-de
 
 > `poetry export` precisa do plugin: `poetry self add poetry-plugin-export`
 > (ou `pipx inject poetry poetry-plugin-export`).
+
+## Versionamento de dados (DVC)
+
+O dataset `data/online_shoppers_intention.csv` é versionado pelo
+[DVC](https://dvc.org/), não pelo Git. No Git fica só o arquivo
+`data/online_shoppers_intention.csv.dvc`, com o hash (md5) e o tamanho da
+versão em uso. O CSV em si fica no cache do DVC (`.dvc/cache`) e no remote.
+
+O remote padrão (`local-storage`) é uma pasta **local**, ao lado do
+repositório: `../dvc-storage`. O DVC já vem instalado pelo `poetry install`.
+
+### Obter os dados depois de clonar
+
+```bash
+poetry run dvc pull      # traz o CSV do remote para data/
+```
+
+Sem acesso ao remote (ex.: outra máquina), baixe do Kaggle. Se o arquivo for
+o mesmo, o hash bate com o `.dvc` e o `dvc status` não acusa diferença:
+
+```bash
+poetry run python -m ecommerce.download_data
+poetry run dvc status
+```
+
+### Comandos do dia a dia
+
+```bash
+poetry run dvc status                                  # dados mudaram em relação ao .dvc?
+poetry run dvc add data/online_shoppers_intention.csv  # registra uma nova versão do dataset
+poetry run dvc push                                    # envia a versão para o remote
+git commit -m "data: ..."                              # o .dvc vai para o Git
+git checkout <commit> && poetry run dvc checkout       # volta os dados para a versão daquele commit
+```
+
+> O `core.autostage` está ligado: o DVC já faz `git add` nos arquivos `.dvc`
+> e `.gitignore` que ele altera.

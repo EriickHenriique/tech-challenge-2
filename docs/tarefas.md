@@ -7,7 +7,7 @@
 > **Entrega obrigatória:** repositório GitHub + vídeo STAR de 5 min · **Opcional:** deploy em nuvem
 > **Cronograma interno do grupo:** Etapa 1 — 02/12 (qua) · Etapa 2 — 08/12 (ter) · Etapa 3 — 14/12 (seg) · Etapa 4 — 18/12 (sex)
 > **Prazo final da FIAP:** _a confirmar_ (o enunciado não traz a data)
-> **Última atualização:** 08/12/2026
+> **Última atualização:** 10/12/2026
 
 **Legenda de status:** ✅ Pronto · 🟡 Em andamento · ⬜ A fazer
 
@@ -19,7 +19,7 @@
 |---|---|---|---|---|
 | 1 — Clean Code e Estrutura | Erick | 02/12 (qua) | ✅ Pronto | 20% Clean Code e Estrutura |
 | 2 — Ambiente e Dependências | Kaio | 08/12 (ter) | ✅ Pronto | 20% Reprodutibilidade |
-| 3 — Containerização e Versionamento | Julianna | 14/12 (seg) | ⬜ A fazer | 15% Docker + 15% DVC |
+| 3 — Containerização e Versionamento | Julianna | 14/12 (seg) | 🟡 Em andamento | 15% Docker + 15% DVC |
 | 4 — Modelagem, Registry e Entrega | Julio | 18/12 (sex) | 🟡 Em andamento | 10% Modelagem + 20% MLflow |
 
 ---
@@ -61,11 +61,11 @@
 
 ## Etapa 3 — Containerização e Versionamento (Disciplinas 03 e 04)
 
-**Entregável:** pipeline de dados versionado pelo DVC e aplicação rodando via Docker — **Julianna · 14/12 (seg) · ⬜ A fazer**
+**Entregável:** pipeline de dados versionado pelo DVC e aplicação rodando via Docker — **Julianna · 14/12 (seg) · 🟡 Em andamento**
 
 | # | Tarefa | Responsável | Status |
 |---|---|---|---|
-| 3.1 | Inicializar o DVC e versionar o dataset | Julianna | ⬜ A fazer |
+| 3.1 | Inicializar o DVC e versionar o dataset (`dvc add` do CSV, remote local `../dvc-storage`, DVC como dependência no Poetry) | Julianna | ✅ Pronto |
 | 3.2 | Pipeline no `dvc.yaml` com estágios claros (ex.: `preprocess` → `train`) | Julianna | ⬜ A fazer |
 | 3.3 | `Dockerfile` que instala dependências via Poetry e executa o projeto | Kaio | ⬜ A fazer |
 
