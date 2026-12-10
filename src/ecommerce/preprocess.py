@@ -48,7 +48,8 @@ def save_split(df: pd.DataFrame, path: str | Path) -> None:
     """Salva um conjunto (treino ou teste) em CSV."""
     output_path = Path(path)
     output_path.parent.mkdir(parents=True, exist_ok=True)
-    df.to_csv(output_path, index=False)
+    # LF fixo: mesmo hash no DVC em Windows, Linux e Docker
+    df.to_csv(output_path, index=False, lineterminator="\n")
     logger.info(f"Conjunto salvo em {output_path}")
 
 

@@ -61,7 +61,8 @@ def save_metrics(metrics: dict[str, float], path: str | Path) -> None:
     """Grava as métricas em JSON."""
     output_path = Path(path)
     output_path.parent.mkdir(parents=True, exist_ok=True)
-    output_path.write_text(json.dumps(metrics, indent=2), encoding="utf-8")
+    content = json.dumps(metrics, indent=2) + "\n"
+    output_path.write_text(content, encoding="utf-8", newline="\n")
     logger.info(f"Métricas salvas em {output_path}: {metrics}")
 
 
