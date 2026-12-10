@@ -1,0 +1,5 @@
+# Quebra de linha LF em todos os arquivos de texto, em qualquer sistema.
+# O DVC calcula o hash (md5) dos arquivos de código listados em `deps` no
+# dvc.yaml; com CRLF no Windows e LF no Linux/Docker, o hash mudaria e o
+# `dvc status` acusaria mudança sem ninguém ter alterado o código.
+* text=auto eol=lf

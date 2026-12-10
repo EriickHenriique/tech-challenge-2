@@ -49,6 +49,13 @@ RAW_DATA_PATH = DATA_DIR / RAW_DATA_FILENAME
 BASELINE_MODEL_PATH = MODELS_DIR / "baseline_logreg.joblib"
 CHAMPION_MODEL_PATH = MODELS_DIR / "champion.joblib"
 
+# Saídas do pipeline DVC (dvc.yaml)
+PROCESSED_DATA_DIR = DATA_DIR / "processed"
+TRAIN_DATA_PATH = PROCESSED_DATA_DIR / "train.csv"
+TEST_DATA_PATH = PROCESSED_DATA_DIR / "test.csv"
+PARAMS_PATH = PROJECT_ROOT / "configs" / "params.yaml"
+METRICS_PATH = REPORTS_DIR / "metrics.json"
+
 # Dataset no Kaggle
 KAGGLE_DATASET = _env_str(
     "KAGGLE_DATASET",
