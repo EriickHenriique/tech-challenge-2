@@ -100,3 +100,32 @@ git checkout <commit> && poetry run dvc checkout       # volta os dados para a v
 
 > O `core.autostage` está ligado: o DVC já faz `git add` nos arquivos `.dvc`
 > e `.gitignore` que ele altera.
+
+## Pipeline (DVC)
+
+O `dvc.yaml` define o pipeline em três estágios:
+
+```
+dataset (.dvc) → preprocess → train → evaluate
+```
+
+| Estágio | Módulo | Lê | Gera |
+|---|---|---|---|
+| `preprocess` | `ecommerce.preprocess` | CSV bruto | `data/processed/train.csv` e `test.csv` (split estratificado) |
+| `train` | `ecommerce.train` | treino + `configs/params.yaml` | `models/champion.joblib` (XGBoost + ajuste de limiar por F1) |
+| `evaluate` | `ecommerce.evaluate` | teste + modelo | `docs/reports/metrics.json` |
+
+```bash
+poetry run dvc repro          # roda só os estágios cujas entradas mudaram
+poetry run dvc dag            # mostra o grafo do pipeline
+poetry run dvc metrics show   # métricas do último treino
+poetry run dvc push           # envia dados processados e modelo ao remote
+```
+
+O estado de cada execução (hash de entradas e saídas) fica no `dvc.lock`, que
+vai para o Git. Os hiperparâmetros do modelo ficam em `configs/params.yaml`:
+alterar um valor ali faz o `dvc repro` treinar de novo. A semente, o tamanho
+do teste e os folds vêm do `.env` (`RANDOM_SEED`, `TEST_SIZE`, `CV_FOLDS`).
+
+> Mudanças só no `.env` não são detectadas pelo DVC. Depois de alterá-lo, use
+> `poetry run dvc repro --force`.

@@ -66,7 +66,7 @@
 | # | Tarefa | Responsável | Status |
 |---|---|---|---|
 | 3.1 | Inicializar o DVC e versionar o dataset (`dvc add` do CSV, remote local `../dvc-storage`, DVC como dependência no Poetry) | Julianna | ✅ Pronto |
-| 3.2 | Pipeline no `dvc.yaml` com estágios claros (ex.: `preprocess` → `train`) | Julianna | ⬜ A fazer |
+| 3.2 | Pipeline no `dvc.yaml` com estágios claros: `preprocess` → `train` → `evaluate` (módulos em `src/ecommerce/`, hiperparâmetros em `configs/params.yaml`, métricas em `docs/reports/metrics.json`) | Julianna | ✅ Pronto |
 | 3.3 | `Dockerfile` que instala dependências via Poetry e executa o projeto | Kaio | ⬜ A fazer |
 
 ## Etapa 4 — Modelagem, Registry e Entrega (Disciplina 04 + Consolidação)
@@ -89,7 +89,7 @@
 |---|---|---|---|
 | **Kaio** | 2.3 `.env` · 2.4–2.6 Instalação, testes e caminho do dataset · 3.3 Dockerfile · 4.4 README · 4.5 Vídeo | Etapa 2 (08/12) ✅ | 3 tarefas |
 | **Julio** | 4.1 Modelo · 4.2 MLflow Tracking | Etapa 4 (18/12) | Entrega da Etapa 4 |
-| **Julianna** | 1.2 Clean Code · 3.1 DVC init · 3.2 `dvc.yaml` · 4.3 Model Registry · 4.5 Vídeo | Etapa 3 (14/12) | 3 tarefas + entrega da Etapa 3 |
+| **Julianna** | 1.2 Clean Code · 3.1 DVC init · 3.2 `dvc.yaml` · 4.3 Model Registry · 4.5 Vídeo | Etapa 3 (14/12) | 4.5 Vídeo + entrega da Etapa 3 |
 | **Erick** | 1.1 Estrutura · 1.3 Type hints · 1.4 Flake8 · 1.5–1.10 Notebook, logger, download, schema, transform e config · 2.1 Poetry · 2.2 Lock file | Etapa 1 (02/12) | Nenhuma |
 
 ---
@@ -100,7 +100,7 @@ O enunciado exige estes itens, mas nenhum está na divisão acima:
 
 - [ ] **`.dockerignore`** configurado (requisito obrigatório de configuração). Sugestão: junto com o Dockerfile (Kaio).
 - [ ] **Seeds fixadas** em split, modelo e CV (`random_state=42`). Conferir no código do Julio.
-- [ ] **Funções curtas (≤ 20 linhas) e POO/Funcional** no pipeline. A parte de dados já está em `src/` (`download_data.py` e `load_data` em `transform.py`); falta o treino sair do `notebook.ipynb` para módulos em `src/` chamados pelo `dvc.yaml`. O treino deve usar `load_data()` como entrada.
+- [ ] **Funções curtas (≤ 20 linhas) e POO/Funcional** no pipeline. **Atualização 10/12:** versão mínima do treino (só o XGBoost vencedor, com os hiperparâmetros do notebook) em `src/ecommerce/train.py`, chamada pelo `dvc.yaml`. O treino com MLflow do Julio pode substituir ou estender esse módulo. A parte de dados já está em `src/` (`download_data.py` e `load_data` em `transform.py`); falta o treino sair do `notebook.ipynb` para módulos em `src/` chamados pelo `dvc.yaml`. O treino deve usar `load_data()` como entrada.
 - [ ] **Modelo "promovido" no Registry** (alias/stage, ex.: `champion`), não apenas registrado. Conferir com a Julianna.
 - [ ] **Histórico de commits do grupo:** cada pessoa commita a própria parte com o próprio usuário do GitHub.
 - [ ] **Link do vídeo** no README e no envio do portal.
