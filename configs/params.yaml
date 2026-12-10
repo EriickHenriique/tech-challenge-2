@@ -1,0 +1,19 @@
+# Parâmetros do pipeline DVC. O dvc.yaml rastreia a seção `train`:
+# mudar um valor aqui faz o `dvc repro` treinar o modelo de novo.
+# A semente (RANDOM_SEED), o tamanho do teste (TEST_SIZE) e os folds da
+# validação cruzada (CV_FOLDS) vêm do .env, via ecommerce.config.
+
+train:
+  # Critério do ajuste de limiar (TunedThresholdClassifierCV)
+  threshold_scoring: f1
+
+  # XGBoost: melhores hiperparâmetros do RandomizedSearchCV do notebook
+  # (critério PR-AUC). O peso da classe positiva é calculado no treino.
+  model:
+    n_estimators: 1482
+    max_depth: 6
+    learning_rate: 0.003
+    min_child_weight: 9
+    subsample: 0.6028
+    colsample_bytree: 0.7089
+    gamma: 3.2385
