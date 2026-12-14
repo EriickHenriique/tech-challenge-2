@@ -76,8 +76,8 @@
 | # | Tarefa | Responsável | Status |
 |---|---|---|---|
 | 4.1 | Treinar modelo de classificação com Scikit-Learn | Julio | ✅ Pronto |
-| 4.2 | MLflow Tracking: logar parâmetros, métricas e modelo de cada run | Julio | ✅ Pronto |
-| 4.3 | Registrar o melhor modelo no MLflow Model Registry | Julianna | ✅ Pronto |
+| 4.2 | MLflow Tracking: logar parâmetros, métricas e modelo de cada run. Em 14/12 não há código de MLflow no `master` (o `train.py` treina sem tracking; só existem as variáveis em `config.py`) | Julio | ⬜ A fazer |
+| 4.3 | Registrar o melhor modelo no MLflow Model Registry e promovê-lo (alias `champion`). Depende da 4.2 no `master` | Julianna | ⬜ A fazer |
 | 4.4 | Finalizar o `README.md` (como rodar o projeto e o DVC). Estrutura final pronta em 14/12: visão geral, início rápido com Docker, arquitetura, instalação, DVC, pipeline, testes e mapa dos requisitos. **Falta:** seção de MLflow (depende de 4.2/4.3 no `master`) e link do vídeo (4.5) | Kaio | 🟡 Em andamento |
 | 4.5 | Gravar o vídeo STAR de 5 min com o pipeline rodando (+ edição) | Kaio e Julianna | ⬜ A fazer |
 
@@ -88,8 +88,8 @@
 | Pessoa | Tarefas | Entregas de etapa | Pendentes |
 |---|---|---|---|
 | **Kaio** | 2.3 `.env` · 2.4–2.6 Instalação, testes e caminho do dataset · 3.3 Dockerfile · 4.4 README · 4.5 Vídeo | Etapa 2 (08/12) ✅ | 2 tarefas (4.4 e 4.5) |
-| **Julio** | 4.1 Modelo · 4.2 MLflow Tracking | Etapa 4 (18/12) | Entrega da Etapa 4 |
-| **Julianna** | 1.2 Clean Code · 3.1 DVC init · 3.2 `dvc.yaml` · 4.3 Model Registry · 4.5 Vídeo | Etapa 3 (14/12) ✅ | 4.5 Vídeo |
+| **Julio** | 4.1 Modelo · 4.2 MLflow Tracking | Etapa 4 (18/12) | 4.2 MLflow Tracking + entrega da Etapa 4 |
+| **Julianna** | 1.2 Clean Code · 3.1 DVC init · 3.2 `dvc.yaml` · 4.3 Model Registry · 4.5 Vídeo | Etapa 3 (14/12) ✅ | 4.3 Model Registry · 4.5 Vídeo |
 | **Erick** | 1.1 Estrutura · 1.3 Type hints · 1.4 Flake8 · 1.5–1.10 Notebook, logger, download, schema, transform e config · 2.1 Poetry · 2.2 Lock file | Etapa 1 (02/12) | Nenhuma |
 
 ---
