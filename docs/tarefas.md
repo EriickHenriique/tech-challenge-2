@@ -7,7 +7,7 @@
 > **Entrega obrigatória:** repositório GitHub + vídeo STAR de 5 min · **Opcional:** deploy em nuvem
 > **Cronograma interno do grupo:** Etapa 1 — 02/12 (qua) · Etapa 2 — 08/12 (ter) · Etapa 3 — 14/12 (seg) · Etapa 4 — 18/12 (sex)
 > **Prazo final da FIAP:** _a confirmar_ (o enunciado não traz a data)
-> **Última atualização:** 10/12/2026
+> **Última atualização:** 14/12/2026
 
 **Legenda de status:** ✅ Pronto · 🟡 Em andamento · ⬜ A fazer
 
@@ -19,7 +19,7 @@
 |---|---|---|---|---|
 | 1 — Clean Code e Estrutura | Erick | 02/12 (qua) | ✅ Pronto | 20% Clean Code e Estrutura |
 | 2 — Ambiente e Dependências | Kaio | 08/12 (ter) | ✅ Pronto | 20% Reprodutibilidade |
-| 3 — Containerização e Versionamento | Julianna | 14/12 (seg) | 🟡 Em andamento | 15% Docker + 15% DVC |
+| 3 — Containerização e Versionamento | Julianna | 14/12 (seg) | ✅ Pronto | 15% Docker + 15% DVC |
 | 4 — Modelagem, Registry e Entrega | Julio | 18/12 (sex) | 🟡 Em andamento | 10% Modelagem + 20% MLflow |
 
 ---
@@ -61,13 +61,13 @@
 
 ## Etapa 3 — Containerização e Versionamento (Disciplinas 03 e 04)
 
-**Entregável:** pipeline de dados versionado pelo DVC e aplicação rodando via Docker — **Julianna · 14/12 (seg) · 🟡 Em andamento**
+**Entregável:** pipeline de dados versionado pelo DVC e aplicação rodando via Docker — **Julianna · 14/12 (seg) · ✅ Pronto**
 
 | # | Tarefa | Responsável | Status |
 |---|---|---|---|
 | 3.1 | Inicializar o DVC e versionar o dataset (`dvc add` do CSV, remote local `../dvc-storage`, DVC como dependência no Poetry) | Julianna | ✅ Pronto |
 | 3.2 | Pipeline no `dvc.yaml` com estágios claros: `preprocess` → `train` → `evaluate` (módulos em `src/ecommerce/`, hiperparâmetros em `configs/params.yaml`, métricas em `docs/reports/metrics.json`) | Julianna | ✅ Pronto |
-| 3.3 | `Dockerfile` que instala dependências via Poetry e executa o projeto | Kaio | ⬜ A fazer |
+| 3.3 | `Dockerfile` (multi-stage) que instala dependências via Poetry e executa o pipeline (`dvc repro`) + `.dockerignore`. Validado em 14/12 com `docker build` e `docker run` (Docker 29.10): pipeline completo em ~50 s, F1 0,694 e PR-AUC 0,752 no container | Kaio | ✅ Pronto |
 
 ## Etapa 4 — Modelagem, Registry e Entrega (Disciplina 04 + Consolidação)
 
@@ -87,9 +87,9 @@
 
 | Pessoa | Tarefas | Entregas de etapa | Pendentes |
 |---|---|---|---|
-| **Kaio** | 2.3 `.env` · 2.4–2.6 Instalação, testes e caminho do dataset · 3.3 Dockerfile · 4.4 README · 4.5 Vídeo | Etapa 2 (08/12) ✅ | 3 tarefas |
+| **Kaio** | 2.3 `.env` · 2.4–2.6 Instalação, testes e caminho do dataset · 3.3 Dockerfile · 4.4 README · 4.5 Vídeo | Etapa 2 (08/12) ✅ | 2 tarefas (4.4 e 4.5) |
 | **Julio** | 4.1 Modelo · 4.2 MLflow Tracking | Etapa 4 (18/12) | Entrega da Etapa 4 |
-| **Julianna** | 1.2 Clean Code · 3.1 DVC init · 3.2 `dvc.yaml` · 4.3 Model Registry · 4.5 Vídeo | Etapa 3 (14/12) | 4.5 Vídeo + entrega da Etapa 3 |
+| **Julianna** | 1.2 Clean Code · 3.1 DVC init · 3.2 `dvc.yaml` · 4.3 Model Registry · 4.5 Vídeo | Etapa 3 (14/12) ✅ | 4.5 Vídeo |
 | **Erick** | 1.1 Estrutura · 1.3 Type hints · 1.4 Flake8 · 1.5–1.10 Notebook, logger, download, schema, transform e config · 2.1 Poetry · 2.2 Lock file | Etapa 1 (02/12) | Nenhuma |
 
 ---
@@ -98,7 +98,7 @@
 
 O enunciado exige estes itens, mas nenhum está na divisão acima:
 
-- [ ] **`.dockerignore`** configurado (requisito obrigatório de configuração). Sugestão: junto com o Dockerfile (Kaio).
+- [x] **`.dockerignore`** configurado (requisito obrigatório de configuração). Feito junto com o Dockerfile (Kaio, 14/12).
 - [ ] **Seeds fixadas** em split, modelo e CV (`random_state=42`). Conferir no código do Julio.
 - [ ] **Funções curtas (≤ 20 linhas) e POO/Funcional** no pipeline. **Atualização 10/12:** versão mínima do treino (só o XGBoost vencedor, com os hiperparâmetros do notebook) em `src/ecommerce/train.py`, chamada pelo `dvc.yaml`. O treino com MLflow do Julio pode substituir ou estender esse módulo. A parte de dados já está em `src/` (`download_data.py` e `load_data` em `transform.py`); falta o treino sair do `notebook.ipynb` para módulos em `src/` chamados pelo `dvc.yaml`. O treino deve usar `load_data()` como entrada.
 - [ ] **Modelo "promovido" no Registry** (alias/stage, ex.: `champion`), não apenas registrado. Conferir com a Julianna.

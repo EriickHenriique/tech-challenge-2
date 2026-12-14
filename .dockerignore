@@ -1,0 +1,46 @@
+# O que NÃO entra no contexto de build (nem na imagem).
+
+# Git e DVC local (cache e config da máquina)
+.git
+.gitattributes
+.dvc/cache
+.dvc/tmp
+.dvc/config.local
+
+# Ambientes virtuais e caches do Python
+.venv
+__pycache__/
+*.py[oc]
+*.egg-info
+.pytest_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+
+# Segredos e configuração local (use `docker run --env-file .env`)
+.env
+.env.*
+!.env.example
+
+# Dados e artefatos gerados: o container baixa o dataset e roda o pipeline
+data/*.csv
+data/processed/*
+!data/processed/.gitignore
+models/*
+!models/.gitignore
+!models/.gitkeep
+mlflow.db
+mlruns/
+mlartifacts/
+
+# Fora do pipeline
+notebooks/
+tests/
+docs/tarefas.md
+requirements*.txt
+.flake8
+.vscode/
+.idea/
+
+# O próprio Docker
+Dockerfile
+.dockerignore
