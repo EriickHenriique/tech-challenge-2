@@ -129,3 +129,55 @@ do teste e os folds vêm do `.env` (`RANDOM_SEED`, `TEST_SIZE`, `CV_FOLDS`).
 
 > Mudanças só no `.env` não são detectadas pelo DVC. Depois de alterá-lo, use
 > `poetry run dvc repro --force`.
+
+## Docker
+
+O `Dockerfile` empacota o pipeline inteiro: quem tem só o Docker instalado
+roda o projeto sem instalar Python, Poetry ou DVC.
+
+```bash
+docker build -t tech-challenge-2 .
+docker run --rm tech-challenge-2
+```
+
+O `docker run` baixa o dataset do Kaggle, executa o `dvc repro`
+(`preprocess → train → evaluate`) e mostra as métricas (`dvc metrics show`).
+
+Como a imagem é montada (build em dois estágios):
+
+| Estágio | O que faz |
+|---|---|
+| `builder` | Instala o Poetry e roda `poetry install --only main`, seguindo o `poetry.lock` |
+| `runtime` | Leva só o `.venv` pronto e o código; roda com usuário sem privilégios |
+
+O `.dockerignore` deixa de fora o `.git`, o `.venv`, o cache do DVC, o `.env`,
+os dados e os modelos. Por isso a imagem não depende do que existe na máquina
+de quem faz o build.
+
+### Variações úteis
+
+```bash
+# Usar as variáveis do seu .env (têm prioridade sobre os padrões)
+docker run --rm --env-file .env tech-challenge-2
+
+# Guardar o modelo e as métricas na máquina (fora do container)
+docker run --rm -v "$(pwd)/models:/app/models" -v "$(pwd)/docs/reports:/app/docs/reports" tech-challenge-2
+
+# Usar o dataset local em vez de baixar do Kaggle
+docker run --rm -v "$(pwd)/data/online_shoppers_intention.csv:/app/data/online_shoppers_intention.csv:ro" tech-challenge-2
+
+# Rodar outro comando na imagem
+docker run --rm tech-challenge-2 dvc dag
+```
+
+> A imagem não tem a pasta `.git`, então o DVC roda em modo "sem SCM"
+> (`core.no_scm`), configurado no próprio `Dockerfile`. O remote local do DVC
+> (`../dvc-storage`) não existe no container; por isso o dataset vem do Kaggle
+> e o hash confere com o `.dvc` versionado.
+
+> **Métricas no container:** o split é idêntico ao da máquina local (mesmos
+> hashes de `train.csv` e `test.csv` do `dvc.lock`), mas o XGBoost treinado no
+> Linux do container chega a números ligeiramente diferentes dos do Windows
+> (F1 0,694 e PR-AUC 0,752, contra 0,687 e 0,754 do `metrics.json` versionado).
+> Dentro do container o resultado é determinístico: toda execução repete os
+> mesmos valores.
