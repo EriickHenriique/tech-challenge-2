@@ -78,7 +78,7 @@
 | 4.1 | Treinar modelo de classificação com Scikit-Learn | Julio | ✅ Pronto |
 | 4.2 | MLflow Tracking: logar parâmetros, métricas e modelo de cada run | Julio | ✅ Pronto |
 | 4.3 | Registrar o melhor modelo no MLflow Model Registry | Julianna | ✅ Pronto |
-| 4.4 | Finalizar o `README.md` (como rodar o projeto e o DVC) | Kaio | ⬜ A fazer |
+| 4.4 | Finalizar o `README.md` (como rodar o projeto e o DVC). Estrutura final pronta em 14/12: visão geral, início rápido com Docker, arquitetura, instalação, DVC, pipeline, testes e mapa dos requisitos. **Falta:** seção de MLflow (depende de 4.2/4.3 no `master`) e link do vídeo (4.5) | Kaio | 🟡 Em andamento |
 | 4.5 | Gravar o vídeo STAR de 5 min com o pipeline rodando (+ edição) | Kaio e Julianna | ⬜ A fazer |
 
 ---

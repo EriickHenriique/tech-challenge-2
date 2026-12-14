@@ -1,8 +1,119 @@
-# tech challenge 2 - fiap
+# Propensão de compra em e-commerce
 
-Pipeline de ML para prever a propensão de compra de usuários de e-commerce a
-partir do comportamento de navegação (dataset *Online Shoppers Purchasing
-Intention*, Kaggle).
+Pipeline de Machine Learning que prevê se uma sessão de navegação em um
+e-commerce vai terminar em compra. Projeto do **Tech Challenge da Fase 2** da
+Pós-Tech FIAP em Machine Learning Engineering (turma 12MLET).
+
+O foco é a **engenharia** em volta do modelo: código limpo e tipado, ambiente
+reprodutível com Poetry, dados e pipeline versionados com DVC, execução em
+Docker e experimentos no MLflow.
+
+## Sumário
+
+- [Visão geral](#visão-geral)
+- [Rodar em 2 comandos (Docker)](#rodar-em-2-comandos-docker)
+- [Arquitetura](#arquitetura)
+- [Ambiente de desenvolvimento](#ambiente-de-desenvolvimento)
+- [Configuração (`.env`)](#configuração-env)
+- [Versionamento de dados (DVC)](#versionamento-de-dados-dvc)
+- [Pipeline (DVC)](#pipeline-dvc)
+- [Docker](#docker)
+- [Testes e qualidade de código](#testes-e-qualidade-de-código)
+- [Onde está cada requisito](#onde-está-cada-requisito)
+- [Equipe](#equipe)
+
+## Visão geral
+
+**Problema.** Uma empresa de e-commerce quer identificar, a partir do
+comportamento de navegação, quais sessões têm maior propensão de compra.
+
+**Dados.** [Online Shoppers Purchasing Intention](https://www.kaggle.com/datasets/imakash3011/online-shoppers-purchasing-intention-dataset)
+(UCI / Kaggle): 12.330 sessões e 18 colunas (páginas visitadas, tempo em cada
+tipo de página, taxas de rejeição e saída, mês, tipo de visitante). O alvo é
+`Revenue` (houve compra ou não), com **15,5%** de sessões positivas. Por causa
+desse desbalanceamento, as métricas principais são o **F1** e o **PR-AUC** da
+classe "comprou", e não a acurácia.
+
+**Modelo.** XGBoost com peso para a classe positiva e limiar de decisão
+ajustado por F1 em validação cruzada (`TunedThresholdClassifierCV`, do
+Scikit-Learn). Ele foi o vencedor da comparação feita no
+[notebook](notebooks/notebook.ipynb) entre Regressão Logística, Árvore de
+Decisão, Random Forest, XGBoost e LightGBM.
+
+**Resultado no conjunto de teste** (20% dos dados, split estratificado, seed 42):
+
+| Métrica | Valor |
+|---|---|
+| F1 | 0,687 |
+| PR-AUC | 0,754 |
+| Recall | 0,754 |
+| Precisão | 0,632 |
+| Acurácia | 0,893 |
+| Limiar de decisão | 0,648 |
+
+Os valores vêm de [`docs/reports/metrics.json`](docs/reports/metrics.json),
+gerado pelo estágio `evaluate` do pipeline.
+
+## Rodar em 2 comandos (Docker)
+
+Só precisa do [Docker](https://docs.docker.com/get-docker/). Não é preciso
+instalar Python, Poetry nem DVC.
+
+```bash
+docker build -t tech-challenge-2 .
+docker run --rm tech-challenge-2
+```
+
+O container baixa o dataset, roda o pipeline inteiro
+(`preprocess → train → evaluate`) e mostra as métricas. Detalhes e variações
+na seção [Docker](#docker).
+
+## Arquitetura
+
+```mermaid
+flowchart LR
+    K[(Kaggle)] -->|download_data| RAW[data/online_shoppers_intention.csv]
+    RAW -. hash no Git .- DVCF[arquivo .dvc]
+    RAW --> P[preprocess]
+    P --> TR[data/processed/train.csv]
+    P --> TE[data/processed/test.csv]
+    TR --> T[train]
+    PARAMS[configs/params.yaml] --> T
+    T --> M[models/champion.joblib]
+    M --> E[evaluate]
+    TE --> E
+    E --> MET[docs/reports/metrics.json]
+```
+
+Os três estágios (`preprocess`, `train`, `evaluate`) são orquestrados pelo
+`dvc.yaml`. Cada um é um módulo Python pequeno em `src/ecommerce/`, com funções
+puras, type hints e docstrings.
+
+### Estrutura do repositório
+
+```
+tech-challenge-2/
+├── src/ecommerce/          código do pipeline (pacote instalável)
+│   ├── config.py           configuração central, lida do .env
+│   ├── logger.py           logs estruturados em JSON
+│   ├── download_data.py    baixa o dataset do Kaggle
+│   ├── schema.py           contratos de dados (Pydantic)
+│   ├── transform.py        validação, encoding e criação de features
+│   ├── preprocess.py       estágio 1: transforma e separa treino/teste
+│   ├── params.py           leitura do configs/params.yaml
+│   ├── train.py            estágio 2: treina e salva o modelo
+│   └── evaluate.py         estágio 3: mede e grava as métricas
+├── tests/                  testes automatizados (pytest)
+├── notebooks/              exploração e comparação de modelos
+├── configs/params.yaml     hiperparâmetros do modelo
+├── data/                   dataset (versionado pelo DVC, fora do Git)
+├── models/                 modelo treinado (saída do pipeline)
+├── docs/                   métricas e quadro de tarefas do grupo
+├── dvc.yaml · dvc.lock     pipeline e estado da última execução
+├── Dockerfile · .dockerignore
+├── pyproject.toml · poetry.lock
+└── .env.example            variáveis de ambiente documentadas
+```
 
 ## Ambiente de desenvolvimento
 
@@ -16,37 +127,22 @@ Intention*, Kaggle).
 ```bash
 git clone https://github.com/EriickHenriique/tech-challenge-2.git
 cd tech-challenge-2
-poetry install            # cria o .venv, instala o lock e o pacote `ecommerce`
-cp .env.example .env      # opcional: ajuste as variáveis se precisar
-poetry run dvc pull       # traz o dataset versionado (ver "Versionamento de dados")
-poetry run pytest         # confirma que a instalação funcionou
+poetry install                                  # cria o .venv, instala o lock e o pacote `ecommerce`
+cp .env.example .env                            # opcional: ajuste as variáveis se precisar
+poetry run python -m ecommerce.download_data    # baixa o dataset para data/
+poetry run dvc repro                            # roda o pipeline
+poetry run dvc metrics show                     # mostra as métricas
+poetry run pytest                               # confirma que está tudo funcionando
 ```
 
 O `poetry install` segue as versões exatas do `poetry.lock` e instala o pacote
 `ecommerce` (código em `src/`), que pode ser importado sem ajustar o `PYTHONPATH`.
 
-### Configuração (`.env`)
-
-Tudo que muda entre máquinas ou ambientes fica em variáveis de ambiente, lidas
-por `src/ecommerce/config.py`. O `.env.example` documenta todas elas, com os
-valores padrão. O `.env` real **não** vai para o Git. Variáveis já definidas no
-ambiente (Docker, CI) têm prioridade sobre o arquivo.
-
-| Variável | Padrão | Para que serve |
-|---|---|---|
-| `RANDOM_SEED` | `42` | Semente de split, modelos e validação cruzada |
-| `ECOMMERCE_PROJECT_ROOT` | pasta atual | Raiz de `data/`, `models/` e `mlflow.db` |
-| `KAGGLE_DATASET` | `imakash3011/online-shoppers-purchasing-intention-dataset` | Dataset baixado pelo `download_data` |
-| `CV_FOLDS` / `TEST_SIZE` | `5` / `0.2` | Validação cruzada e tamanho do teste |
-| `PREDICTION_THRESHOLD` | `0.5` | Corte padrão de classificação |
-| `MLFLOW_TRACKING_URI` | `sqlite:///<raiz>/mlflow.db` | Onde o MLflow grava os runs |
-| `MLFLOW_EXPERIMENT` / `REGISTERED_MODEL_NAME` / `CHAMPION_ALIAS` | `ecommerce-purchase-intention` / idem / `champion` | Experimento e Model Registry |
-| `LOG_LEVEL` | `INFO` | Nível dos logs (JSON no stdout) |
-
 ### Comandos do dia a dia
 
 ```bash
 poetry run python -m ecommerce.download_data   # baixa o dataset para data/
+poetry run dvc repro                           # roda o pipeline
 poetry run pytest                              # roda os testes
 poetry run flake8 src tests                    # roda o linter
 poetry add <pacote>                            # adiciona dependência
@@ -64,28 +160,48 @@ poetry export -f requirements.txt --without-hashes --with dev -o requirements-de
 > `poetry export` precisa do plugin: `poetry self add poetry-plugin-export`
 > (ou `pipx inject poetry poetry-plugin-export`).
 
+## Configuração (`.env`)
+
+Tudo que muda entre máquinas ou ambientes fica em variáveis de ambiente, lidas
+por `src/ecommerce/config.py`. O `.env.example` documenta todas elas, com os
+valores padrão. O `.env` real **não** vai para o Git. Variáveis já definidas no
+ambiente (Docker, CI) têm prioridade sobre o arquivo.
+
+| Variável | Padrão | Para que serve |
+|---|---|---|
+| `RANDOM_SEED` | `42` | Semente de split, modelos e validação cruzada |
+| `ECOMMERCE_PROJECT_ROOT` | pasta atual | Raiz de `data/`, `models/` e `mlflow.db` |
+| `KAGGLE_DATASET` | `imakash3011/online-shoppers-purchasing-intention-dataset` | Dataset baixado pelo `download_data` |
+| `CV_FOLDS` / `TEST_SIZE` | `5` / `0.2` | Validação cruzada e tamanho do teste |
+| `PREDICTION_THRESHOLD` | `0.5` | Corte padrão de classificação |
+| `MLFLOW_TRACKING_URI` | `sqlite:///<raiz>/mlflow.db` | Onde o MLflow grava os runs |
+| `MLFLOW_EXPERIMENT` / `REGISTERED_MODEL_NAME` / `CHAMPION_ALIAS` | `ecommerce-purchase-intention` / idem / `champion` | Experimento e Model Registry |
+| `LOG_LEVEL` | `INFO` | Nível dos logs (JSON no stdout) |
+
 ## Versionamento de dados (DVC)
 
 O dataset `data/online_shoppers_intention.csv` é versionado pelo
 [DVC](https://dvc.org/), não pelo Git. No Git fica só o arquivo
 `data/online_shoppers_intention.csv.dvc`, com o hash (md5) e o tamanho da
 versão em uso. O CSV em si fica no cache do DVC (`.dvc/cache`) e no remote.
-
-O remote padrão (`local-storage`) é uma pasta **local**, ao lado do
-repositório: `../dvc-storage`. O DVC já vem instalado pelo `poetry install`.
+O DVC já vem instalado pelo `poetry install`.
 
 ### Obter os dados depois de clonar
 
+O remote padrão (`local-storage`) é uma pasta **local**, ao lado do
+repositório (`../dvc-storage`). Por isso o `dvc pull` só funciona na máquina
+que tem essa pasta. Em qualquer outra, baixe do Kaggle: o arquivo é o mesmo,
+o hash bate com o `.dvc` e o `dvc status` não acusa diferença.
+
 ```bash
-poetry run dvc pull      # traz o CSV do remote para data/
+poetry run python -m ecommerce.download_data   # baixa o CSV para data/
+poetry run dvc status                          # confere o hash com o .dvc
 ```
 
-Sem acesso ao remote (ex.: outra máquina), baixe do Kaggle. Se o arquivo for
-o mesmo, o hash bate com o `.dvc` e o `dvc status` não acusa diferença:
+Na máquina que tem o remote:
 
 ```bash
-poetry run python -m ecommerce.download_data
-poetry run dvc status
+poetry run dvc pull      # traz o CSV do remote para data/
 ```
 
 ### Comandos do dia a dia
@@ -129,6 +245,10 @@ do teste e os folds vêm do `.env` (`RANDOM_SEED`, `TEST_SIZE`, `CV_FOLDS`).
 
 > Mudanças só no `.env` não são detectadas pelo DVC. Depois de alterá-lo, use
 > `poetry run dvc repro --force`.
+
+<!-- TODO (tarefas 4.2 e 4.3): seção "Experimentos (MLflow)" com como rodar o
+     tracking, abrir a interface (`mlflow ui`) e ver o modelo promovido no
+     Registry. Entra quando o código de MLflow estiver no master. -->
 
 ## Docker
 
@@ -181,3 +301,42 @@ docker run --rm tech-challenge-2 dvc dag
 > (F1 0,694 e PR-AUC 0,752, contra 0,687 e 0,754 do `metrics.json` versionado).
 > Dentro do container o resultado é determinístico: toda execução repete os
 > mesmos valores.
+
+## Testes e qualidade de código
+
+```bash
+poetry run pytest              # 23 testes: instalação, configuração e estágios do pipeline
+poetry run flake8 src tests    # lint (PEP 8, linhas de até 79 caracteres, complexidade máxima 10)
+```
+
+| Arquivo | O que cobre |
+|---|---|
+| `tests/test_install.py` | O pacote `ecommerce` e as dependências estão instalados |
+| `tests/test_config.py` | Leitura das variáveis do `.env` e valores padrão |
+| `tests/test_pipeline.py` | Estágios `preprocess`, `train` e `evaluate` |
+
+Convenções do código em `src/`: funções curtas e puras (recebem e devolvem
+dados, sem estado global), type hints em todas as assinaturas, docstrings em
+português e validação dos dados com contratos Pydantic (`schema.py`).
+
+## Onde está cada requisito
+
+| Critério do Tech Challenge | Onde ver |
+|---|---|
+| Clean Code e Estrutura | `src/ecommerce/`, `.flake8`, [Testes e qualidade de código](#testes-e-qualidade-de-código) |
+| Reprodutibilidade | `pyproject.toml`, `poetry.lock`, `.env.example`, seeds em `config.py` |
+| Docker | `Dockerfile`, `.dockerignore`, seção [Docker](#docker) |
+| DVC + Pipeline | `dvc.yaml`, `dvc.lock`, `data/*.dvc`, seção [Pipeline (DVC)](#pipeline-dvc) |
+| Modelagem Clássica | `src/ecommerce/train.py`, `notebooks/notebook.ipynb` |
+
+<!-- TODO (tarefas 4.2 e 4.3): linha "MLflow + Registry" na tabela acima. -->
+<!-- TODO (tarefa 4.5): seção "Vídeo (STAR)" com o link do vídeo de 5 minutos. -->
+
+## Equipe
+
+Grupo da turma 12MLET (Pós-Tech FIAP):
+
+- Erick Henrique ([@EriickHenriique](https://github.com/EriickHenriique))
+- Julianna Medeiros ([@jumrs](https://github.com/jumrs))
+- Julio
+- Kaio Henrique ([@Kaaaioh](https://github.com/Kaaaioh))
