@@ -76,7 +76,7 @@
 | # | Tarefa | Responsável | Status |
 |---|---|---|---|
 | 4.1 | Treinar modelo de classificação com Scikit-Learn | Julio | ✅ Pronto |
-| 4.2 | MLflow Tracking: logar parâmetros, métricas e modelo de cada run. Feito em 16/12 dentro do pipeline (`tracking.py`, `train.py`, `evaluate.py`), seguindo o padrão do repositório da Fase 1 do grupo; validado com `dvc repro`, `mlflow ui` e testes | Julio (implementado pelo Kaio) | ✅ Pronto |
+| 4.2 | MLflow Tracking: logar parâmetros, métricas e modelo de cada run. Feito em 16/12 dentro do pipeline (`tracking.py`, `train.py`, `evaluate.py`), seguindo o padrão do repositório da Fase 1 do grupo; validado com `dvc repro`, `mlflow ui`, testes e no container Docker | Julio (implementado pelo Kaio) | ✅ Pronto |
 | 4.3 | Registrar o melhor modelo no MLflow Model Registry e promovê-lo (alias `champion`). O run do treino já guarda o modelo (artefato `modelo`); falta registrá-lo com `REGISTERED_MODEL_NAME` e aplicar o alias | Julianna | ⬜ A fazer |
 | 4.4 | Finalizar o `README.md` (como rodar o projeto e o DVC). Estrutura final pronta em 14/12: visão geral, início rápido com Docker, arquitetura, instalação, DVC, pipeline, testes e mapa dos requisitos. Seção de MLflow Tracking escrita em 16/12. **Falta:** Model Registry (depende da 4.3) e link do vídeo (4.5) | Kaio | 🟡 Em andamento |
 | 4.5 | Gravar o vídeo STAR de 5 min com o pipeline rodando (+ edição) | Kaio e Julianna | ⬜ A fazer |

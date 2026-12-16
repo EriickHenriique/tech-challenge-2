@@ -319,6 +319,9 @@ docker run --rm -v "$(pwd)/data/online_shoppers_intention.csv:/app/data/online_s
 
 # Rodar outro comando na imagem
 docker run --rm tech-challenge-2 dvc dag
+
+# Rodar o pipeline e abrir a interface do MLflow em http://127.0.0.1:5000
+docker run --rm -p 5000:5000 tech-challenge-2 sh -c "python -m ecommerce.download_data && dvc repro && mlflow ui --backend-store-uri sqlite:///mlflow.db --host 0.0.0.0"
 ```
 
 > A imagem não tem a pasta `.git`, então o DVC roda em modo "sem SCM"
