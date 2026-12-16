@@ -44,7 +44,8 @@ WORKDIR /app
 ENV PATH="/app/.venv/bin:${PATH}" \
     PYTHONUNBUFFERED=1 \
     PYTHONDONTWRITEBYTECODE=1 \
-    ECOMMERCE_PROJECT_ROOT=/app
+    ECOMMERCE_PROJECT_ROOT=/app \
+    GIT_PYTHON_REFRESH=quiet
 
 COPY --from=builder --chown=appuser:appuser /app/.venv ./.venv
 COPY --chown=appuser:appuser . .

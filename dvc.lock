@@ -47,10 +47,14 @@ stages:
       hash: md5
       md5: 4cbd9889f4a546fb80794bc4cd8a69ea
       size: 622
+    - path: src/ecommerce/tracking.py
+      hash: md5
+      md5: f0177d945685740814764b0bca3af3e5
+      size: 1058
     - path: src/ecommerce/train.py
       hash: md5
-      md5: c56651a7c45500c62cf40ec2d042928d
-      size: 2808
+      md5: 044399b1b469f6b7c7eb0904a4b7f494
+      size: 4324
     params:
       configs/params.yaml:
         train:
@@ -81,8 +85,12 @@ stages:
       size: 3721783
     - path: src/ecommerce/evaluate.py
       hash: md5
-      md5: d1554c7cd850b9a6f659828ebfebe2a4
-      size: 2239
+      md5: 8075bba21a6502b42d0186a93d29a9dd
+      size: 3113
+    - path: src/ecommerce/tracking.py
+      hash: md5
+      md5: f0177d945685740814764b0bca3af3e5
+      size: 1058
     outs:
     - path: docs/reports/metrics.json
       hash: md5

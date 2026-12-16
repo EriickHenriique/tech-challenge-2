@@ -21,6 +21,7 @@ stages:
       - data/processed/train.csv
       - src/ecommerce/config.py
       - src/ecommerce/params.py
+      - src/ecommerce/tracking.py
       - src/ecommerce/train.py
     params:
       - configs/params.yaml:
@@ -34,6 +35,7 @@ stages:
       - data/processed/test.csv
       - models/champion.joblib
       - src/ecommerce/evaluate.py
+      - src/ecommerce/tracking.py
     metrics:
       - docs/reports/metrics.json:
           cache: false

@@ -1,13 +1,15 @@
 """Estágio `evaluate` do pipeline DVC.
 
 Avalia o modelo treinado no conjunto de teste e grava as métricas em
-docs/reports/metrics.json, lidas pelo `dvc metrics show`.
+docs/reports/metrics.json, lidas pelo `dvc metrics show`. As mesmas
+métricas vão para o run do treino no MLflow, com o prefixo `test_`.
 """
 
 import json
 from pathlib import Path
 
 import joblib
+import mlflow
 import pandas as pd
 from sklearn.base import ClassifierMixin
 from sklearn.metrics import (
@@ -25,9 +27,13 @@ from ecommerce.config import (
     TEST_DATA_PATH,
 )
 from ecommerce.logger import get_logger
+from ecommerce.tracking import find_latest_run_id, setup_tracking
 from ecommerce.train import split_features_target
 
 logger = get_logger(__name__)
+
+# Usado só se o treino ainda não tiver um run no MLflow.
+FALLBACK_RUN_NAME = "AVALIACAO | teste"
 
 
 def compute_metrics(
@@ -66,11 +72,29 @@ def save_metrics(metrics: dict[str, float], path: str | Path) -> None:
     logger.info(f"Métricas salvas em {output_path}: {metrics}")
 
 
+def log_test_metrics(metrics: dict[str, float]) -> None:
+    """
+    Grava as métricas de teste no run do treino mais recente.
+
+    Args:
+        metrics (dict[str, float]): Métricas do conjunto de teste.
+    """
+    setup_tracking()
+    run_id = find_latest_run_id()
+    run_name = None if run_id else FALLBACK_RUN_NAME
+    with mlflow.start_run(run_id=run_id, run_name=run_name):
+        mlflow.log_metrics(
+            {f"test_{name}": value for name, value in metrics.items()})
+    logger.info(f"Métricas de teste registradas no MLflow (run {run_id})")
+
+
 def main() -> None:
     """Executa o estágio: carrega modelo e teste, mede e salva."""
     model = joblib.load(CHAMPION_MODEL_PATH)
     X, y = split_features_target(pd.read_csv(TEST_DATA_PATH))
-    save_metrics(compute_metrics(model, X, y), METRICS_PATH)
+    metrics = compute_metrics(model, X, y)
+    save_metrics(metrics, METRICS_PATH)
+    log_test_metrics(metrics)
 
 
 if __name__ == "__main__":

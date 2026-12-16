@@ -17,6 +17,7 @@ Docker e experimentos no MLflow.
 - [Configuração (`.env`)](#configuração-env)
 - [Versionamento de dados (DVC)](#versionamento-de-dados-dvc)
 - [Pipeline (DVC)](#pipeline-dvc)
+- [Experimentos (MLflow)](#experimentos-mlflow)
 - [Docker](#docker)
 - [Testes e qualidade de código](#testes-e-qualidade-de-código)
 - [Onde está cada requisito](#onde-está-cada-requisito)
@@ -83,6 +84,8 @@ flowchart LR
     M --> E[evaluate]
     TE --> E
     E --> MET[docs/reports/metrics.json]
+    T -. parâmetros, métricas e modelo .-> ML[(MLflow)]
+    E -. métricas de teste .-> ML
 ```
 
 Os três estágios (`preprocess`, `train`, `evaluate`) são orquestrados pelo
@@ -101,7 +104,8 @@ tech-challenge-2/
 │   ├── transform.py        validação, encoding e criação de features
 │   ├── preprocess.py       estágio 1: transforma e separa treino/teste
 │   ├── params.py           leitura do configs/params.yaml
-│   ├── train.py            estágio 2: treina e salva o modelo
+│   ├── tracking.py         conexão com o MLflow (experimento e runs)
+│   ├── train.py            estágio 2: treina, salva e registra o modelo
 │   └── evaluate.py         estágio 3: mede e grava as métricas
 ├── tests/                  testes automatizados (pytest)
 ├── notebooks/              exploração e comparação de modelos
@@ -143,6 +147,7 @@ O `poetry install` segue as versões exatas do `poetry.lock` e instala o pacote
 ```bash
 poetry run python -m ecommerce.download_data   # baixa o dataset para data/
 poetry run dvc repro                           # roda o pipeline
+poetry run mlflow ui --backend-store-uri sqlite:///mlflow.db   # abre os experimentos
 poetry run pytest                              # roda os testes
 poetry run flake8 src tests                    # roda o linter
 poetry add <pacote>                            # adiciona dependência
@@ -246,9 +251,35 @@ do teste e os folds vêm do `.env` (`RANDOM_SEED`, `TEST_SIZE`, `CV_FOLDS`).
 > Mudanças só no `.env` não são detectadas pelo DVC. Depois de alterá-lo, use
 > `poetry run dvc repro --force`.
 
-<!-- TODO (tarefas 4.2 e 4.3): seção "Experimentos (MLflow)" com como rodar o
-     tracking, abrir a interface (`mlflow ui`) e ver o modelo promovido no
-     Registry. Entra quando o código de MLflow estiver no master. -->
+## Experimentos (MLflow)
+
+Cada treino vira um **run** no MLflow, sem comando extra: o tracking roda
+dentro do próprio pipeline (`dvc repro`).
+
+| Estágio | O que grava no run |
+|---|---|
+| `train` | Tags (`etapa=campeao`, `modelo=XGBoost`), hiperparâmetros do `params.yaml`, `scale_pos_weight`, semente e folds, limiar escolhido, F1 da validação cruzada no limiar e o modelo treinado (artefato `modelo`, com exemplo de entrada) |
+| `evaluate` | Métricas do conjunto de teste no **mesmo run** do treino, com o prefixo `test_` (`test_f1`, `test_pr_auc`, `test_recall`...) |
+
+Para ver os runs na interface web:
+
+```bash
+poetry run dvc repro
+poetry run mlflow ui --backend-store-uri sqlite:///mlflow.db
+# abra http://127.0.0.1:5000 e entre no experimento ecommerce-purchase-intention
+```
+
+Os metadados ficam no banco SQLite `mlflow.db` e os artefatos (modelo) na
+pasta `mlruns/`, ambos na raiz do projeto e fora do Git. O endereço do
+backend e o nome do experimento vêm do `.env` (`MLFLOW_TRACKING_URI`,
+`MLFLOW_EXPERIMENT`).
+
+> O DVC só treina de novo quando dados, código ou parâmetros mudam. Se o
+> `dvc repro` responder que está tudo em dia e você quiser um run novo, use
+> `poetry run dvc repro --force`.
+
+<!-- TODO (tarefa 4.3): registrar o modelo do run no Model Registry e
+     promovê-lo com o alias `champion`; documentar aqui. -->
 
 ## Docker
 
@@ -288,6 +319,9 @@ docker run --rm -v "$(pwd)/data/online_shoppers_intention.csv:/app/data/online_s
 
 # Rodar outro comando na imagem
 docker run --rm tech-challenge-2 dvc dag
+
+# Rodar o pipeline e abrir a interface do MLflow em http://127.0.0.1:5000
+docker run --rm -p 5000:5000 tech-challenge-2 sh -c "python -m ecommerce.download_data && dvc repro && mlflow ui --backend-store-uri sqlite:///mlflow.db --host 0.0.0.0"
 ```
 
 > A imagem não tem a pasta `.git`, então o DVC roda em modo "sem SCM"
@@ -305,7 +339,7 @@ docker run --rm tech-challenge-2 dvc dag
 ## Testes e qualidade de código
 
 ```bash
-poetry run pytest              # 23 testes: instalação, configuração e estágios do pipeline
+poetry run pytest              # 27 testes: instalação, configuração, pipeline e MLflow
 poetry run flake8 src tests    # lint (PEP 8, linhas de até 79 caracteres, complexidade máxima 10)
 ```
 
@@ -314,6 +348,7 @@ poetry run flake8 src tests    # lint (PEP 8, linhas de até 79 caracteres, comp
 | `tests/test_install.py` | O pacote `ecommerce` e as dependências estão instalados |
 | `tests/test_config.py` | Leitura das variáveis do `.env` e valores padrão |
 | `tests/test_pipeline.py` | Estágios `preprocess`, `train` e `evaluate` |
+| `tests/test_tracking.py` | Registro de parâmetros, métricas e modelo no MLflow (em banco temporário) |
 
 Convenções do código em `src/`: funções curtas e puras (recebem e devolvem
 dados, sem estado global), type hints em todas as assinaturas, docstrings em
@@ -328,8 +363,10 @@ português e validação dos dados com contratos Pydantic (`schema.py`).
 | Docker | `Dockerfile`, `.dockerignore`, seção [Docker](#docker) |
 | DVC + Pipeline | `dvc.yaml`, `dvc.lock`, `data/*.dvc`, seção [Pipeline (DVC)](#pipeline-dvc) |
 | Modelagem Clássica | `src/ecommerce/train.py`, `notebooks/notebook.ipynb` |
+| MLflow Tracking | `src/ecommerce/tracking.py`, `train.py`, `evaluate.py`, seção [Experimentos (MLflow)](#experimentos-mlflow) |
 
-<!-- TODO (tarefas 4.2 e 4.3): linha "MLflow + Registry" na tabela acima. -->
+<!-- TODO (tarefa 4.3): acrescentar o Model Registry na linha de MLflow. -->
+
 <!-- TODO (tarefa 4.5): seção "Vídeo (STAR)" com o link do vídeo de 5 minutos. -->
 
 ## Equipe
