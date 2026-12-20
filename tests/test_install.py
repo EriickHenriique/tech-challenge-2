@@ -15,6 +15,7 @@ MODULES = [
     "ecommerce.preprocess",
     "ecommerce.train",
     "ecommerce.evaluate",
+    "ecommerce.register",
     "sklearn",
     "pandas",
     "mlflow",

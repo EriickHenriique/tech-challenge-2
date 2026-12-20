@@ -1,4 +1,4 @@
-# Pipeline reprodutível: preprocess -> train -> evaluate.
+# Pipeline reprodutível: preprocess -> train -> evaluate -> register.
 # Rodar com `poetry run dvc repro`. O DVC só executa os estágios cujas
 # dependências (deps/params) mudaram desde a última execução (dvc.lock).
 
@@ -39,3 +39,11 @@ stages:
     metrics:
       - docs/reports/metrics.json:
           cache: false
+
+  register:
+    cmd: python -m ecommerce.register
+    deps:
+      - docs/reports/metrics.json
+      - models/champion.joblib
+      - src/ecommerce/register.py
+      - src/ecommerce/tracking.py

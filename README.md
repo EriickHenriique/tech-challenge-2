@@ -66,7 +66,7 @@ docker run --rm tech-challenge-2
 ```
 
 O container baixa o dataset, roda o pipeline inteiro
-(`preprocess → train → evaluate`) e mostra as métricas. Detalhes e variações
+(`preprocess → train → evaluate → register`) e mostra as métricas. Detalhes e variações
 na seção [Docker](#docker).
 
 ## Arquitetura
@@ -86,10 +86,12 @@ flowchart LR
     E --> MET[docs/reports/metrics.json]
     T -. parâmetros, métricas e modelo .-> ML[(MLflow)]
     E -. métricas de teste .-> ML
+    MET --> R[register]
+    R -. versão + alias champion .-> REG[(Model Registry)]
 ```
 
-Os três estágios (`preprocess`, `train`, `evaluate`) são orquestrados pelo
-`dvc.yaml`. Cada um é um módulo Python pequeno em `src/ecommerce/`, com funções
+Os quatro estágios (`preprocess`, `train`, `evaluate`, `register`) são
+orquestrados pelo `dvc.yaml`. Cada um é um módulo Python pequeno em `src/ecommerce/`, com funções
 puras, type hints e docstrings.
 
 ### Estrutura do repositório
@@ -106,7 +108,8 @@ tech-challenge-2/
 │   ├── params.py           leitura do configs/params.yaml
 │   ├── tracking.py         conexão com o MLflow (experimento e runs)
 │   ├── train.py            estágio 2: treina, salva e registra o modelo
-│   └── evaluate.py         estágio 3: mede e grava as métricas
+│   ├── evaluate.py         estágio 3: mede e grava as métricas
+│   └── register.py         estágio 4: registra e promove o modelo (Registry)
 ├── tests/                  testes automatizados (pytest)
 ├── notebooks/              exploração e comparação de modelos
 ├── configs/params.yaml     hiperparâmetros do modelo
@@ -224,10 +227,10 @@ git checkout <commit> && poetry run dvc checkout       # volta os dados para a v
 
 ## Pipeline (DVC)
 
-O `dvc.yaml` define o pipeline em três estágios:
+O `dvc.yaml` define o pipeline em quatro estágios:
 
 ```
-dataset (.dvc) → preprocess → train → evaluate
+dataset (.dvc) → preprocess → train → evaluate → register
 ```
 
 | Estágio | Módulo | Lê | Gera |
@@ -235,6 +238,7 @@ dataset (.dvc) → preprocess → train → evaluate
 | `preprocess` | `ecommerce.preprocess` | CSV bruto | `data/processed/train.csv` e `test.csv` (split estratificado) |
 | `train` | `ecommerce.train` | treino + `configs/params.yaml` | `models/champion.joblib` (XGBoost + ajuste de limiar por F1) |
 | `evaluate` | `ecommerce.evaluate` | teste + modelo | `docs/reports/metrics.json` |
+| `register` | `ecommerce.register` | run do treino no MLflow | nova versão no Model Registry e, se for a melhor, o alias `champion` |
 
 ```bash
 poetry run dvc repro          # roda só os estágios cujas entradas mudaram
@@ -278,8 +282,33 @@ backend e o nome do experimento vêm do `.env` (`MLFLOW_TRACKING_URI`,
 > `dvc repro` responder que está tudo em dia e você quiser um run novo, use
 > `poetry run dvc repro --force`.
 
-<!-- TODO (tarefa 4.3): registrar o modelo do run no Model Registry e
-     promovê-lo com o alias `champion`; documentar aqui. -->
+### Model Registry
+
+O estágio `register` (último do pipeline) publica o modelo no **MLflow Model
+Registry** com o nome `ecommerce-purchase-intention` e decide se ele vira o
+campeão:
+
+1. Registra o modelo do run de treino mais recente como uma **nova versão**
+   (v1, v2, ...). Se o run já tiver sido registrado, reaproveita a versão.
+2. Compara o desafiante com a versão que tem o alias **`champion`**, pelo
+   `test_f1` e, em caso de empate, pelo `test_pr_auc` (o mesmo critério do
+   notebook).
+3. Se o desafiante for melhor, ou se ainda não houver campeão, **move o alias
+   `champion`** para ele. Senão, a versão fica registrada, mas não é promovida.
+4. Grava na versão as tags `test_f1`, `test_pr_auc` e `promovido`.
+
+Para usar o campeão, peça o modelo pelo alias, sem saber o número da versão:
+
+```python
+import mlflow
+
+mlflow.set_tracking_uri("sqlite:///mlflow.db")
+model = mlflow.sklearn.load_model("models:/ecommerce-purchase-intention@champion")
+```
+
+Na interface (`mlflow ui`), as versões e o alias ficam na aba **Models**. O
+nome do modelo e o alias vêm do `.env` (`REGISTERED_MODEL_NAME`,
+`CHAMPION_ALIAS`).
 
 ## Docker
 
@@ -292,7 +321,7 @@ docker run --rm tech-challenge-2
 ```
 
 O `docker run` baixa o dataset do Kaggle, executa o `dvc repro`
-(`preprocess → train → evaluate`) e mostra as métricas (`dvc metrics show`).
+(`preprocess → train → evaluate → register`) e mostra as métricas (`dvc metrics show`).
 
 Como a imagem é montada (build em dois estágios):
 
@@ -339,7 +368,7 @@ docker run --rm -p 5000:5000 tech-challenge-2 sh -c "python -m ecommerce.downloa
 ## Testes e qualidade de código
 
 ```bash
-poetry run pytest              # 27 testes: instalação, configuração, pipeline e MLflow
+poetry run pytest              # 34 testes: instalação, configuração, pipeline, MLflow e Registry
 poetry run flake8 src tests    # lint (PEP 8, linhas de até 79 caracteres, complexidade máxima 10)
 ```
 
@@ -349,6 +378,7 @@ poetry run flake8 src tests    # lint (PEP 8, linhas de até 79 caracteres, comp
 | `tests/test_config.py` | Leitura das variáveis do `.env` e valores padrão |
 | `tests/test_pipeline.py` | Estágios `preprocess`, `train` e `evaluate` |
 | `tests/test_tracking.py` | Registro de parâmetros, métricas e modelo no MLflow (em banco temporário) |
+| `tests/test_register.py` | Model Registry: primeira versão vira campeã, versão pior não é promovida, melhor toma o alias, sem registro duplicado |
 
 Convenções do código em `src/`: funções curtas e puras (recebem e devolvem
 dados, sem estado global), type hints em todas as assinaturas, docstrings em
@@ -363,9 +393,7 @@ português e validação dos dados com contratos Pydantic (`schema.py`).
 | Docker | `Dockerfile`, `.dockerignore`, seção [Docker](#docker) |
 | DVC + Pipeline | `dvc.yaml`, `dvc.lock`, `data/*.dvc`, seção [Pipeline (DVC)](#pipeline-dvc) |
 | Modelagem Clássica | `src/ecommerce/train.py`, `notebooks/notebook.ipynb` |
-| MLflow Tracking | `src/ecommerce/tracking.py`, `train.py`, `evaluate.py`, seção [Experimentos (MLflow)](#experimentos-mlflow) |
-
-<!-- TODO (tarefa 4.3): acrescentar o Model Registry na linha de MLflow. -->
+| MLflow Tracking + Registry | `src/ecommerce/tracking.py`, `train.py`, `evaluate.py`, `register.py`, seções [Experimentos (MLflow)](#experimentos-mlflow) e [Model Registry](#model-registry) |
 
 <!-- TODO (tarefa 4.5): seção "Vídeo (STAR)" com o link do vídeo de 5 minutos. -->
 
