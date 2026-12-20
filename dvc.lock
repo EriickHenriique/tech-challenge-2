@@ -96,3 +96,22 @@ stages:
       hash: md5
       md5: 2b3cf5769984b2c995a5912fc49f052d
       size: 127
+  register:
+    cmd: python -m ecommerce.register
+    deps:
+    - path: docs/reports/metrics.json
+      hash: md5
+      md5: 2b3cf5769984b2c995a5912fc49f052d
+      size: 127
+    - path: models/champion.joblib
+      hash: md5
+      md5: ec148c794e0c2f160b9714b78afb6731
+      size: 3721783
+    - path: src/ecommerce/register.py
+      hash: md5
+      md5: e4a1f57f0d19fe820fc16c4eff7cd0e0
+      size: 4887
+    - path: src/ecommerce/tracking.py
+      hash: md5
+      md5: f0177d945685740814764b0bca3af3e5
+      size: 1058
